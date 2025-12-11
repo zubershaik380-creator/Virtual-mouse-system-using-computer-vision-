@@ -1,0 +1,62 @@
+import cv2 import
+mediapipe as mp import
+pyautogui import math
+while cap.isOpened(): ret,
+frame = cap.read() if not
+ret:
+break
+# Start video capture cap =
+cv2.VideoCapture(0)
+# Flip the frame horizontally for a mirror effect frame =
+cv2.flip(frame, 1)
+# Function to calculate distance between two points def
+calculate_distance(p1, p2): return math.sqrt((p1.x - p2.x) ** 2
++ (p1.y - p2.y) ** 2)
+# Initialize MediaPipe Hands mp_hands = mp.solutions.hands hands =
+mp_hands.Hands(max_num_hands=1, min_detection_confidence=0.7) mp_drawing =
+mp.solutions.drawing_utils
+# Screen dimensions (for mapping hand position to screen coordinates) screen_width,
+screen_height = pyautogui.size()
+ # If hands are detected if
+results.multi_hand_landmarks:
+# Process the frame with MediaPipe Hands results =
+hands.process(rgb_frame)
+# Convert the frame to RGB
+rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+# Map the index finger position to screen coordinates screen_x
+= int(index_finger_tip.x * screen_width) screen_y =
+int(index_finger_tip.y * screen_height)
+for hand_landmarks in results.multi_hand_landmarks: # Draw
+hand landmarks on the frame
+mp_drawing.draw_landmarks(frame, hand_landmarks,
+mp_hands.HAND_CONNECTIONS)
+# Get the coordinates of the index finger tip (landmark 8)
+index_finger_tip = hand_landmarks.landmark[8] index_finger_x =
+int(index_finger_tip.x * frame.shape[1]) index_finger_y =
+int(index_finger_tip.y * frame.shape[0])
+# Move the mouse cursor to the mapped position pyautogui.moveTo(screen_x,
+screen_y)
+# Get the coordinates of the thumb tip (landmark 4) thumb_tip
+= hand_landmarks.landmark[4] thumb_x = int(thumb_tip.x *
+frame.shape[1]) thumb_y = int(thumb_tip.y * frame.shape[0])
+# Release resources cap.release()
+cv2.destroyAllWindows()
+# Exit on 'q' key press if cv2.waitKey(1)
+& 0xFF == ord('q'): break
+# Calculate the distance between the index finger tip and thumb tip distance =
+calculate_distance(index_finger_tip, thumb_tip)
+# Perform left click if the distance is small (pinch gesture) if distance < 0.05: # Adjust
+this threshold as needed pyautogui.click() cv2.putText(frame, "Left Click", (10, 50),
+cv2.FONT_HERSHEY_SIMPLEX, 1,
+(0, 255, 0), 2)
+# Perform right click if the middle finger tip is close to the index finger tip
+middle_finger_tip = hand_landmarks.landmark[12] middle_finger_x =
+int(middle_finger_tip.x * frame.shape[1]) middle_finger_y =
+int(middle_finger_tip.y * frame.shape[0]) distance_right =
+calculate_distance(index_finger_tip, middle_finger_tip) if
+distance_right < 0.05: # Adjust this threshold as needed pyautogui.rightClick()
+cv2.putText(frame, "Right Click", (10, 100), cv2.FONT_HERSHEY_SIMPLEX, 1,
+(0, 0, 255), 2)
+# Show the frame
+cv2.imshow("Virtual Mouse", frame)
+PAGE :54 9.2 Screenshots of the System in Action
